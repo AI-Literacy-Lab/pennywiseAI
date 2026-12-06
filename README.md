@@ -27,6 +27,7 @@ Copy `server/.env.example` to `server/.env` to customize `OLLAMA_MODEL` or `OLLA
 - Monthly totals and responsive charts
 - CSV export using active filters
 - Local Ollama category suggestions
+- Local AI assistant for spending questions and saving ideas
 - SQLite persistence in `server/data/expenses.sqlite`
 
 ## OpenCode currency MCP

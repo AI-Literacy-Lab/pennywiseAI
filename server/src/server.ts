@@ -138,4 +138,40 @@ app.post("/api/ai/categorize", async (req, res) => {
   }
 });
 
+app.post("/api/ai/assistant", async (req, res) => {
+  const parsed = z.object({
+    question: z.string().trim().min(1).max(500),
+    context: z.object({
+      summary: z.unknown().optional(),
+      expenses: z.array(z.unknown()).max(40).optional()
+    }).optional()
+  }).safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "Ask a question about your expenses." });
+
+  const { question, context } = parsed.data;
+  const prompt = `You are Pennywise, a concise and practical personal finance assistant.
+Answer the user's question using only the expense data in the context below. Do not invent transactions, balances, or currency conversions.
+Use short paragraphs or bullets, mention the relevant numbers, and be encouraging. If the data is insufficient, say so clearly.
+
+Expense context:
+${JSON.stringify(context ?? {}, null, 2)}
+
+User question: ${question}`;
+
+  try {
+    const response = await fetch(`${process.env.OLLAMA_BASE_URL ?? "http://localhost:11434"}/api/generate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model: process.env.OLLAMA_MODEL ?? "llama3.2", stream: false, prompt })
+    });
+    if (!response.ok) throw new Error("Ollama unavailable");
+    const result = await response.json() as { response?: string };
+    const answer = result.response?.trim();
+    if (!answer) throw new Error("Empty assistant response");
+    res.json({ answer });
+  } catch {
+    res.status(503).json({ error: "Ollama is unavailable. Start Ollama and try again." });
+  }
+});
+
 app.listen(port, () => console.log(`API running at http://localhost:${port}`));
