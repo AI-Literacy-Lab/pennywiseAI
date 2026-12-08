@@ -1,12 +1,27 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "mcp": {
-    "servers": {
-      "frankfurter": {
-        "type": "remote",
-        "url": "https://mcp.frankfurter.dev/",
-        "oauth": false
+  "provider": {
+    "ollama": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Ollama (local)",
+      "options": {
+        "baseURL": "http://localhost:11434/v1"
+      },
+      "models": {
+        "llama3.2:latest": { "name": "Llama 3.2 3B" },
+        "gemma4:e2b": { "name": "Gemma 4 E2B" }
+      }
+    },
+    "bionic": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "LM Studio (local)",
+      "options": {
+        "baseURL": "http://localhost:1235/v1"
+      },
+      "models": {
+        "nvidia/nemotron-3-nano-4b": { "name": "Nemotron 3 Nano 4B" }
       }
     }
-  }
+  },
+  "model": "bionic/nvidia/nemotron-3-nano-4b"
 }
